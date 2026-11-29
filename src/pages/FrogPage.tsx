@@ -112,9 +112,9 @@ export function FrogPage() {
         <h2 className="font-display text-xl font-bold">Cómo crece {frog.name}</h2>
         <ul className="mt-3 space-y-2.5 text-[15px] leading-relaxed">
           <li><strong>Cada tarea completada</strong> da experiencia y monedas según su dificultad: {Object.values(DIFFICULTIES).map((d) => `${d.label.toLowerCase()} +${d.xp} XP`).join(', ')}.</li>
-          <li><strong>Las rachas suman</strong>: cada repetición seguida de un hábito da un {Math.round(STREAK_BONUS_PER_STEP * 100)} % extra, hasta un {Math.round(STREAK_BONUS_PER_STEP * STREAK_BONUS_MAX_STEPS * 100)} %.</li>
+          <li><strong>Las rachas suman</strong>: cada repetición seguida de un hábito da un {Math.round(STREAK_BONUS_PER_STEP * 100)}&nbsp;% extra, hasta un {Math.round(STREAK_BONUS_PER_STEP * STREAK_BONUS_MAX_STEPS * 100)}&nbsp;%.</li>
           <li><strong>Día perfecto</strong>: si terminas todo lo de hoy, +{PERFECT_DAY_BONUS.xp} XP y +{PERFECT_DAY_BONUS.coins} monedas.</li>
-          <li><strong>Lo que no termines pasa al día siguiente.</strong> Si la completas entonces, recibes el {Math.round(LATE_FACTOR * 100)} % de la recompensa y no pierdes nada.</li>
+          <li><strong>Lo que no termines pasa al día siguiente.</strong> Si la completas entonces, recibes el {Math.round(LATE_FACTOR * 100)}&nbsp;% de la recompensa y no pierdes nada.</li>
           <li className="text-danger"><strong>Si una tarea lleva más de {grace === 1 ? 'un día' : `${grace} días`} atrasada</strong>, {frog.name} pierde experiencia cada día (y puede bajar de nivel) hasta que la completes o la reprogrames.</li>
           <li><strong>¿Vacaciones o enfermedad?</strong> Activa el modo vacaciones en Ajustes y no habrá penalizaciones.</li>
         </ul>

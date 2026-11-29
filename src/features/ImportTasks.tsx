@@ -28,7 +28,10 @@ export function ImportTasksModal({ open, onClose }: { open: boolean; onClose: ()
   const file = useRef<HTMLInputElement>(null);
 
   const parsed = useMemo(() => (step === 'review' ? parseImport(text, today) : null), [step, text, today]);
-  const chosen = parsed ? parsed.tasks.filter((_, i) => !skip.has(i)) : [];
+  const chosen = useMemo(
+    () => (parsed ? parsed.tasks.filter((_, i) => !skip.has(i)) : []),
+    [parsed, skip],
+  );
   const missing = useMemo(
     () => [...new Set(chosen.map((t) => t.listName).filter((n): n is string => !!n && !findList(lists, n)))],
     [chosen, lists],

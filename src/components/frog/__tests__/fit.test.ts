@@ -14,7 +14,8 @@ function legacyRect(id: string, stage: StageId) {
   const item = ITEM_ART[id];
   const s = STAGE_ART[stage];
   const slot = id.split('-')[0] as 'hat' | 'neck' | 'eyes';
-  let [x, y, ref] = s[slot];
+  let [x, y] = s[slot];
+  const ref = s[slot][2];
   if (item.center !== undefined) { x = s.eyes[0]; y = s.eyes[1] + s.eyes[2] * item.center; }
   const w = ref * item.w; const h = w * item.ratio;
   x += (item.dx ?? 0) * s.eyes[2];

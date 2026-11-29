@@ -91,7 +91,8 @@ export function layoutItem(
   const a = resolveAdjust(fit, id, stage);
 
   // 1. Ancla y tamaño por defecto (igual que siempre).
-  let [x, y, ref] = s[slot];
+  let [x, y] = s[slot];
+  const ref = s[slot][2];
   if (item.center !== undefined) {
     // Cascos y capuchas: centrados en la cara, no apoyados encima.
     x = s.eyes[0];

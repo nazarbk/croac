@@ -32,7 +32,7 @@ const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 
 /** Saca el primer JSON válido de un texto (con o sin ```json … ```). */
 export function extractJson(text: string): unknown {
-  const cleaned = text.replace(/^﻿/, '');
+  const cleaned = text.replace(/^\uFEFF/, '');
   const fences = [...cleaned.matchAll(/```(?:json|JSON)?\s*([\s\S]*?)```/g)].map((m) => m[1]);
   for (const candidate of [...fences, cleaned]) {
     try {
