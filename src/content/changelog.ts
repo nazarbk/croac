@@ -17,6 +17,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.7.0',
+    date: '2026-11-29',
+    title: 'Importa tareas desde tu IA',
+    art: 'ui/celebrate.webp',
+    changes: [
+      { kind: 'nuevo', text: 'Tareas → Importar: copia unas instrucciones, pídele a Claude, ChatGPT o la IA que uses un plan («subir contenido este mes», «preparar el examen»…) y pega su respuesta. Revisas las tareas y se añaden de golpe, con fechas, horas, repeticiones, prioridad, dificultad, subtareas y listas.' },
+      { kind: 'mejora', text: 'También puedes subir un archivo .json. Si la IA propone listas que no tienes, puedes crearlas o mandar esas tareas a la Bandeja de entrada.' },
+    ],
+  },
+  {
     version: '1.6.1',
     date: '2026-11-28',
     title: 'Tareas, más sencilla',

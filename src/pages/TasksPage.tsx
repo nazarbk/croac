@@ -13,6 +13,7 @@ import { href, navigate, useRoute } from '../lib/router';
 import { useApp, useToday } from '../store/appStore';
 import { useListsById, useStreaks, useTaskCompare } from '../store/selectors';
 import { Section, TaskGroup } from './TodayPage';
+import { ImportTasksModal } from '../features/ImportTasks';
 
 type Filter = 'pendientes' | 'en-proceso' | 'completadas';
 
@@ -30,6 +31,7 @@ export function TasksPage() {
   const streaks = useStreaks();
   const list = listId ? byId.get(listId) : undefined;
   const [query, setQuery] = useState('');
+  const [importing, setImporting] = useState(false);
   const [editList, setEditList] = useState(false);
   const [newList, setNewList] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -91,6 +93,9 @@ export function TasksPage() {
           <p className="text-muted mt-1.5">{list ? 'Tareas de esta lista' : 'Todo lo que tienes apuntado: atrasado, hoy, los próximos días y sin fecha.'}</p>
         </div>
         <div className="flex items-center gap-1 shrink-0">
+          <Button size="sm" variant="ghost" icon="upload" onClick={() => setImporting(true)} aria-label="Importar tareas" title="Importar tareas desde una IA o un archivo .json">
+            <span className="hidden sm:inline">Importar</span>
+          </Button>
           <SortMenu />
           {list && <Button size="sm" icon="edit" onClick={() => setEditList(true)}><span className="hidden sm:inline">Editar lista</span><span className="sm:hidden">Editar</span></Button>}
         </div>
@@ -149,6 +154,7 @@ export function TasksPage() {
           </Section>
         ))
       )}
+      <ImportTasksModal open={importing} onClose={() => setImporting(false)} />
       <ListModal open={editList} onClose={() => setEditList(false)} list={list} />
       <ListModal open={newList} onClose={() => setNewList(false)} />
     </div>

@@ -1,3 +1,4 @@
+import { findList } from '../domain/importTasks';
 import { claimWelcome, type WelcomeChoice } from '../domain/welcome';
 import { createInitialState, LIST_COLORS, STARTER_TASKS } from '../domain/defaults';
 import { maxDate, type DateStr } from '../domain/dates';
@@ -249,6 +250,30 @@ export const actions = {
     }
     if (claimed.length) appStore.set(state);
     return claimed;
+  },
+
+  /**
+   * Importa tareas (de una IA o un .json). Las listas que no existan se crean si `createLists`
+   * y caben en el plan; si no, van a la bandeja de entrada. Devuelve cuántas se añadieron.
+   */
+  importTasks(items: { input: Omit<TaskInput, 'listId'>; listName: string | null }[], createLists: boolean): { added: number; newLists: string[] } {
+    const ctx = getCtx();
+    const newLists: string[] = [];
+    const listFor = (name: string | null): string => {
+      if (!name) return INBOX_ID;
+      const found = findList(appStore.get().lists, name);
+      if (found) return found.id;
+      if (!createLists) return INBOX_ID;
+      const r = actions.addList({ name });
+      if (!r.list) return INBOX_ID;
+      newLists.push(r.list.name);
+      return r.list.id;
+    };
+    const resolved = items.map((it) => ({ ...it.input, listId: listFor(it.listName) }));
+    let order = nextOrder(appStore.get());
+    const tasks = resolved.map((input) => buildTask(input, ctx, order++));
+    patch((s) => ({ ...s, tasks: [...s.tasks, ...tasks] }));
+    return { added: tasks.length, newLists };
   },
 
   /** Regalo de bienvenida (una sola vez). */
