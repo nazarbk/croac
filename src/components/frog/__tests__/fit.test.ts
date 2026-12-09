@@ -17,7 +17,6 @@ function legacyRect(id: string, stage: StageId) {
   let [x, y] = s[slot];
   const ref = s[slot][2];
   if (item.center !== undefined) { x = s.eyes[0]; y = s.eyes[1] + s.eyes[2] * item.center; }
-  if (item.ground) y = s.rect.y + s.rect.h; // apoyado en el suelo (el arbolito)
   const w = ref * item.w; const h = w * item.ratio;
   x += (item.dx ?? 0) * s.eyes[2];
   return { x: x - w * item.ax, y: y - h * item.ay, w, h };

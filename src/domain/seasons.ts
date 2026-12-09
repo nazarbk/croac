@@ -1,5 +1,6 @@
 import { diffDays, type DateStr } from './dates';
 import type { ShopItem } from './shop';
+import { isHidden } from './hiddenItems';
 
 /**
  * Temporadas de la tienda: cada semana, una colección de complementos que solo se
@@ -112,8 +113,6 @@ export const SEASONS: Season[] = [
       { id: 'eyes-s3-ice', slot: 'eyes', name: 'Gafas de hielo', price: 70, minLevel: 1, season: 's3', description: 'Mirada fresquita, con copos de nieve.' },
       { id: 'neck-s3-beard', slot: 'neck', name: 'Barba de Papá Noel', price: 75, minLevel: 1, season: 's3', description: 'Blanca, mullida y con miguitas de galleta.' },
       { id: 'hat-s3-santa', slot: 'hat', name: 'Gorro de Papá Noel', price: 80, minLevel: 1, season: 's3', description: 'El clásico, con su pompón.' },
-      { id: 'hat-s3-tree', slot: 'hat', name: 'Arbolito navideño', price: 90, minLevel: 1, season: 's3', description: 'Con estrella, bolas y luces. En la cabeza.' },
-      { id: 'neck-s3-sack', slot: 'neck', name: 'Saco de regalos', price: 95, minLevel: 1, season: 's3', description: 'Lleno hasta arriba. ¿Habrá algo para ti?' },
       { id: 'bg-s3-cottage', slot: 'background', name: 'Casita nevada', price: 120, minLevel: 1, season: 's3', description: 'Chimenea encendida, nieve y un árbol lleno de luces.' },
       { id: 'bg-s3-workshop', slot: 'background', name: 'Taller de juguetes', price: 130, minLevel: 1, season: 's3', description: 'Donde se preparan los regalos de toda la charca.' },
     ],
@@ -121,7 +120,7 @@ export const SEASONS: Season[] = [
 ];
 
 /** Artículos de la temporada que se ven en la tienda. */
-export const visibleItems = (season: Season) => season.items.filter((i) => !i.hidden);
+export const visibleItems = (season: Season) => season.items.filter((i) => !isHidden(i));
 
 export const seasonById = (id: string | undefined) => SEASONS.find((s) => s.id === id);
 

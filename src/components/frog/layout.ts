@@ -98,7 +98,6 @@ export function layoutItem(
     x = s.eyes[0];
     y = s.eyes[1] + s.eyes[2] * item.center;
   }
-  if (item.ground) y = s.rect.y + s.rect.h;
   x += (item.dx ?? 0) * s.eyes[2];
   let w = ref * item.w;
   let h = w * item.ratio;
