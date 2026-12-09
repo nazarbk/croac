@@ -39,6 +39,11 @@ export interface ItemArt {
   dx?: number;
   /** Centrado en la cara en vez de apoyado encima: desplazamiento vertical desde los ojos. */
   center?: number;
+  /**
+   * Apoyado en el suelo, junto a la rana, en vez de encima de la cabeza: el ancla vertical
+   * es la base de la rana en cada etapa (el ancho sigue siendo relativo a la cabeza).
+   */
+  ground?: boolean;
   /** No pintar los ojos por encima (cascos y capuchas que rodean la cabeza). */
   noEyes?: boolean;
   /** Esconder la parte de arriba bajo la barbilla (ninguno lo usa: se ven enteros). */
@@ -84,7 +89,7 @@ export const ITEM_ART: Record<string, ItemArt> = {
   'neck-s2-lantern': { ratio: 1.28, w: 0.7, ax: 0.5, ay: 0.02 },
   'hat-s3-santa': { ratio: 0.6729, w: 0.95, ax: 0.44, ay: 0.86 },
   'hat-s3-antlers': { ratio: 0.625, w: 0.95, ax: 0.5, ay: 0.92 },
-  'hat-s3-tree': { ratio: 1.7266, w: 0.5, ax: 0.5, ay: 0.98 },
+  'hat-s3-tree': { ratio: 1.7266, w: 0.5, ax: 0.5, ay: 0.98, ground: true },
   'neck-s3-beard': { ratio: 0.6625, w: 0.95, ax: 0.5, ay: 0.12 },
   'neck-s3-bell': { ratio: 1.5947, w: 0.62, ax: 0.5, ay: 0.02 },
   'neck-s3-scarf': { ratio: 0.6687, w: 0.85, ax: 0.5, ay: 0.12 },
