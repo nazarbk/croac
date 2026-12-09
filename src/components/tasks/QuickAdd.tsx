@@ -2,7 +2,6 @@ import { forwardRef, useMemo, useState } from 'react';
 import { formatRelative, type DateStr } from '../../domain/dates';
 import { parseQuickAdd, type ParsedToken } from '../../domain/parser';
 import { describeRecurrence } from '../../domain/recurrence';
-import { useSnowcap } from '../decor/useSeasonDecor';
 import { cn } from '../../lib/cn';
 import { actions } from '../../store/actions';
 import { useToday } from '../../store/appStore';
@@ -31,7 +30,6 @@ interface QuickAddProps {
 
 /** Entrada rápida con lenguaje natural y vista previa de lo que se ha entendido. */
 export const QuickAdd = forwardRef<HTMLInputElement, QuickAddProps>(function QuickAdd({ defaultDate, listId, placeholder, autoFocus, onAdded, onMore }, ref) {
-  const snowcap = useSnowcap();
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
   const today = useToday();
@@ -73,7 +71,7 @@ export const QuickAdd = forwardRef<HTMLInputElement, QuickAddProps>(function Qui
     : [];
 
   return (
-    <div className={cn(snowcap, 'rounded-2xl bg-surface border border-line shadow-card focus-within:border-lily focus-within:ring-4 focus-within:ring-lily/15 transition-shadow')}>
+    <div className="rounded-2xl bg-surface border border-line shadow-card focus-within:border-lily focus-within:ring-4 focus-within:ring-lily/15 transition-shadow">
       <form
         className="flex items-center gap-2.5 pl-4 pr-2"
         onSubmit={(e) => { e.preventDefault(); submit(); }}

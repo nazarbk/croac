@@ -1,4 +1,3 @@
-import { useSnowcap } from '../decor/useSeasonDecor';
 import type { Mood } from '../../domain/engine';
 import { href } from '../../lib/router';
 import { useFrogInfo, useTodayGroups } from '../../store/selectors';
@@ -25,10 +24,8 @@ export function FrogPanel({ bell }: { bell?: React.ReactNode }) {
   const hop = useUi((s) => s.hop);
   const { due, overdue } = useTodayGroups();
   const equipped = useApp((s) => s.frog.equipped);
-  const snowcap = useSnowcap('lg');
   return (
     <aside className="hidden xl:flex flex-col w-[340px] shrink-0 sticky top-0 h-dvh py-6 pr-6">
-      <div className={snowcap}>
       <div className="rounded-[1.75rem] bg-surface border border-line shadow-card overflow-hidden">
         <div className="relative">
           <a href={href('rana')} className="block aspect-square" aria-label={`Ver a ${info.frog.name}`}>
@@ -63,7 +60,6 @@ export function FrogPanel({ bell }: { bell?: React.ReactNode }) {
             <span className="text-muted">de racha · mejor: {info.streak.best}</span>
           </div>
         </div>
-      </div>
       </div>
     </aside>
   );

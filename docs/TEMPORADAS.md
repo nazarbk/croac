@@ -24,7 +24,7 @@ Una temporada se puede subir **antes** de su estreno: la tienda solo la enseña 
 Dos campos de `Season` cambian el aspecto de la app solo mientras dura la temporada (y en la vista previa):
 
 - `pond: 's3'` — la charca usa las imágenes de `public/art/pond/s3/` (`day-wide`, `night-wide`, `day-square`, `night-square`, en WebP). Tienen que respetar la posición de los nenúfares de la charca normal, porque las ranas se colocan encima.
-- `decor: 'snow'` — copos cayendo dentro de la charca (`components/decor/Snowfall.tsx`, un `<canvas>` que se para fuera de pantalla y respeta «reducir movimiento») y un poco de nieve acumulada sobre «Nueva tarea», el botón + del móvil, el campo de añadir tarea y la tarjeta de la rana (`useSnowcap()` + clase `.snowcap` en `index.css`). Para ponerla en otro botón: `className={cn(useSnowcap(), …)}`.
+- `decor: 'snow'` — copos cayendo dentro de la charca (`components/decor/Snowfall.tsx`, un `<canvas>` que se para fuera de pantalla y respeta «reducir movimiento»). Se activa con `useShownSeason()` (`src/store/seasonPreview.ts`), que ya tiene en cuenta la vista previa.
 
 ## Pasos
 

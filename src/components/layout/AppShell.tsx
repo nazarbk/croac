@@ -1,5 +1,4 @@
 import { SeasonPreviewChip } from './SeasonPreviewChip';
-import { useSnowcap } from '../decor/useSeasonDecor';
 import { OfflinePill } from './OfflinePill';
 import { useMemo, useState, type ReactNode } from 'react';
 import { href, navigate, useRoute, type RouteName } from '../../lib/router';
@@ -41,7 +40,6 @@ function NavLink({ to, icon, label, count, active, params, accent, trailing }: {
 
 function Sidebar() {
   const route = useRoute();
-  const snowcap = useSnowcap();
   const lists = useApp((s) => s.lists);
   const tasks = useApp((s) => s.tasks);
   const coins = useApp((s) => s.frog.coins);
@@ -64,7 +62,7 @@ function Sidebar() {
       <button
         type="button"
         onClick={() => ui.openEditor(null)}
-        className={cn(snowcap, 'shrink-0 mb-5 h-11 px-4 rounded-xl bg-lily bg-primary-grad text-on-lily font-semibold flex items-center gap-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(0_0_0/0.15)] hover:brightness-105')}
+        className="shrink-0 mb-5 h-11 px-4 rounded-xl bg-lily bg-primary-grad text-on-lily font-semibold flex items-center gap-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(0_0_0/0.15)] hover:brightness-105"
       >
         <Icon name="plus" size={18} strokeWidth={2.5} />Nueva tarea
         <kbd className="ml-auto text-[11px] font-semibold px-1.5 h-5 inline-flex items-center rounded-md bg-on-lily/15">N</kbd>
@@ -158,7 +156,6 @@ function Bell() {
 /** Botón flotante + hoja de entrada rápida (móvil y tablet). */
 function MobileQuickAdd() {
   const open = useUi((s) => s.quickAddOpen);
-  const fabSnow = useSnowcap('fab');
   const route = useRoute();
   const today = useToday();
   const listId = route.name === 'tareas' ? route.params.get('lista') ?? undefined : undefined;
@@ -169,7 +166,7 @@ function MobileQuickAdd() {
         type="button"
         onClick={() => ui.setQuickAdd(true)}
         aria-label="Nueva tarea"
-        className={cn(fabSnow, 'lg:hidden fixed z-40 right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] w-14 h-14 rounded-2xl bg-lily bg-primary-grad text-on-lily flex items-center justify-center shadow-float active:scale-95 transition-transform')}
+        className="lg:hidden fixed z-40 right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] w-14 h-14 rounded-2xl bg-lily bg-primary-grad text-on-lily flex items-center justify-center shadow-float active:scale-95 transition-transform"
       >
         <Icon name="plus" size={26} strokeWidth={2.5} />
       </button>
