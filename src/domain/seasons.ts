@@ -32,6 +32,13 @@ export interface Season {
   banner?: string;
   /** Qué parte del cartel se ve cuando se recorta (CSS object-position). */
   bannerPosition?: string;
+  /**
+   * Charca de temporada: carpeta dentro de public/art/pond/ con day-wide, day-square,
+   * night-wide y night-square (.webp), con los nenúfares en el mismo sitio que la normal.
+   */
+  pond?: string;
+  /** Ambiente de la app durante la temporada (p. ej. nieve en la charca y en algunos botones). */
+  decor?: 'snow';
   items: ShopItem[];
 }
 
@@ -82,6 +89,33 @@ export const SEASONS: Season[] = [
       { id: 'neck-s2-lantern', slot: 'neck', name: 'Farol del bosque', price: 90, minLevel: 1, season: 's2', description: 'Que no se apague. Nunca.' },
       { id: 'bg-s2-pottsfield', slot: 'background', name: 'Atardecer de calabazas', price: 110, minLevel: 1, season: 's2', description: 'Una charca tranquila junto al granero. Demasiado tranquila.' },
       { id: 'bg-s2-forest', slot: 'background', name: 'Charca del bosque oscuro', price: 120, minLevel: 1, season: 's2', description: 'Hay alguien entre los árboles. Mejor no mirar.' },
+    ],
+  },
+  {
+    id: 's3',
+    number: 3,
+    name: 'Navidad en la charca',
+    tagline: 'Nieve, luces y regalos: la charca se viste de fiesta.',
+    start: '2026-12-10',
+    end: '2026-12-23',
+    colors: ['#c0262d', '#1f5e3a'],
+    banner: 'season/s3-banner.webp',
+    bannerPosition: '78% 40%',
+    pond: 's3',
+    decor: 'snow',
+    // Los 3 más baratos suman 175.
+    items: [
+      { id: 'neck-s3-scarf', slot: 'neck', name: 'Bufanda navideña', price: 55, minLevel: 1, season: 's3', description: 'Rayas rojas y verdes, y calentita.' },
+      { id: 'neck-s3-bell', slot: 'neck', name: 'Cascabel dorado', price: 60, minLevel: 1, season: 's3', description: 'Tilín, tilín: se te oye llegar.' },
+      { id: 'eyes-s3-candy', slot: 'eyes', name: 'Gafas de caramelo', price: 60, minLevel: 1, season: 's3', description: 'De bastón de caramelo, con acebo en la esquina.' },
+      { id: 'hat-s3-antlers', slot: 'hat', name: 'Diadema de reno', price: 65, minLevel: 1, season: 's3', description: 'Para tirar del trineo con estilo.' },
+      { id: 'eyes-s3-ice', slot: 'eyes', name: 'Gafas de hielo', price: 70, minLevel: 1, season: 's3', description: 'Mirada fresquita, con copos de nieve.' },
+      { id: 'neck-s3-beard', slot: 'neck', name: 'Barba de Papá Noel', price: 75, minLevel: 1, season: 's3', description: 'Blanca, mullida y con miguitas de galleta.' },
+      { id: 'hat-s3-santa', slot: 'hat', name: 'Gorro de Papá Noel', price: 80, minLevel: 1, season: 's3', description: 'El clásico, con su pompón.' },
+      { id: 'hat-s3-tree', slot: 'hat', name: 'Arbolito navideño', price: 90, minLevel: 1, season: 's3', description: 'Con estrella, bolas y luces. En la cabeza.' },
+      { id: 'neck-s3-sack', slot: 'neck', name: 'Saco de regalos', price: 95, minLevel: 1, season: 's3', description: 'Lleno hasta arriba. ¿Habrá algo para ti?' },
+      { id: 'bg-s3-cottage', slot: 'background', name: 'Casita nevada', price: 120, minLevel: 1, season: 's3', description: 'Chimenea encendida, nieve y un árbol lleno de luces.' },
+      { id: 'bg-s3-workshop', slot: 'background', name: 'Taller de juguetes', price: 130, minLevel: 1, season: 's3', description: 'Donde se preparan los regalos de toda la charca.' },
     ],
   },
 ];

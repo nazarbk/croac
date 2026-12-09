@@ -243,3 +243,21 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Nieve acumulada encima de algunos botones y tarjetas (temporada con decor: 'snow'). */
+@layer components { .snowcap { position: relative; } }
+.snowcap::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  top: -7px;
+  left: 6px;
+  width: min(calc(100% - 12px), 240px);
+  height: 15px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 15' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 11C3 5 9 3 15 6c4-5 13-6 19-1 6-3 13-2 17 1 6-5 17-5 23 0 6-3 13-4 19 0 6-4 16-3 21 4l1 3H0z'/%3E%3Cpath fill='%23fff' d='M22 10h6v2.5a3 3 0 0 1-6 0zM83 10h4v1.5a2 2 0 0 1-4 0z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+  filter: drop-shadow(0 1px 1px rgb(40 70 110 / 0.28));
+}
+.snowcap-lg::before { top: -9px; left: 14px; width: min(calc(100% - 28px), 300px); height: 19px; }
+.snowcap-fab::before { top: -6px; left: 9px; width: calc(100% - 18px); height: 12px; }
+@media (prefers-reduced-transparency: reduce) { .snowcap::before { filter: none; } }

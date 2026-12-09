@@ -17,6 +17,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.8.0',
+    date: '2026-12-10',
+    title: 'Temporada 3: Navidad en la charca',
+    art: 'ui/celebrate.webp',
+    changes: [
+      { kind: 'nuevo', text: 'Temporada 3, «Navidad en la charca», hasta el miércoles 23 de diciembre: gorro de Papá Noel, diadema de reno, arbolito navideño, barba de Papá Noel, bufanda navideña, cascabel dorado, saco de regalos y gafas de hielo y de caramelo.' },
+      { kind: 'nuevo', text: 'Dos fondos de invierno: la casita nevada y el taller de juguetes.' },
+      { kind: 'nuevo', text: 'La charca se viste de Navidad: luces, nieve en la orilla y copos cayendo mientras dure la temporada.' },
+      { kind: 'mejora', text: 'Un poco de nieve acumulada sobre «Nueva tarea» y algunas tarjetas. El último día, como siempre, doble de experiencia y de monedas.' },
+    ],
+  },
+  {
     version: '1.7.0',
     date: '2026-11-29',
     title: 'Importa tareas desde tu IA',

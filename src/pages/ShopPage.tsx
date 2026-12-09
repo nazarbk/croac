@@ -8,8 +8,8 @@ import { Segmented } from '../components/ui/controls';
 import { Coin, Icon } from '../components/ui/Icon';
 import { can } from '../domain/plans';
 import { formatLong, formatShort } from '../domain/dates';
-import { boostLabel, currentSeason, daysLeft, LAST_DAY_BOOST, seasonById, seasonNotStarted, upcomingSeason, visibleItems, type Season } from '../domain/seasons';
-import { useIsAdmin } from '../services/admin';
+import { boostLabel, daysLeft, LAST_DAY_BOOST, seasonById, seasonNotStarted, visibleItems, type Season } from '../domain/seasons';
+import { setSeasonPreview, usePreviewableSeason, useShownSeason } from '../store/seasonPreview';
 import { canBuy, CATALOG, SLOTS, type ShopItem } from '../domain/shop';
 import type { Slot } from '../domain/types';
 import { cn } from '../lib/cn';
@@ -184,13 +184,10 @@ export function ShopPage() {
   const [slot, setSlot] = useState<Slot>('hat');
   const coins = useApp((s) => s.frog.coins);
   const owned = useApp((s) => s.frog.owned);
-  const today = useToday();
-  const isAdmin = useIsAdmin();
-  const upcoming = isAdmin || import.meta.env.DEV ? upcomingSeason(today) : undefined;
-  const [previewOn, setPreviewOn] = useState(false);
-  const preview = previewOn && !!upcoming;
+  const upcoming = usePreviewableSeason();
+  const { season: shown, preview } = useShownSeason();
   // Con la vista previa, la tienda se ve tal y como quedará el día del estreno.
-  const season = preview ? upcoming : currentSeason(today);
+  const season = shown;
   // Los de la temporada actual van en su cartel; los de temporadas pasadas, solo si ya son tuyos.
   const regular = CATALOG.filter((i) => i.price > 0 && !i.hidden && (!i.season || (owned.includes(i.id) && i.season !== season?.id)));
   // Solo las pestañas con algo que enseñar (p. ej. no hay pieles a la venta ahora mismo).
@@ -206,7 +203,7 @@ export function ShopPage() {
         </div>
         <div className="flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-coin-soft font-bold text-lg tabular-nums shrink-0"><Coin size={20} />{coins}</div>
       </header>
-      {upcoming && <SeasonPreviewBar season={upcoming} on={preview} onToggle={() => setPreviewOn((v) => !v)} />}
+      {upcoming && <SeasonPreviewBar season={upcoming} on={preview} onToggle={() => setSeasonPreview(!preview)} />}
       {season && <SeasonBanner season={season} preview={preview} />}
       <PatioShelf />
       {season && <h2 className="font-display text-lg font-bold px-1 mt-8">Siempre disponible</h2>}
