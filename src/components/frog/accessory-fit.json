@@ -89,6 +89,17 @@
       "base": {
         "overlay": "head"
       }
+    },
+    "neck-s3-bell": {
+      "base": {
+        "overlay": "head"
+      }
+    },
+    "neck-s3-scarf": {
+      "base": {
+        "y": -1,
+        "overlay": "head"
+      }
     }
   }
 }

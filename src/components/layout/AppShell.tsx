@@ -1,3 +1,4 @@
+import { SeasonPreviewChip } from './SeasonPreviewChip';
 import { OfflinePill } from './OfflinePill';
 import { useMemo, useState, type ReactNode } from 'react';
 import { href, navigate, useRoute, type RouteName } from '../../lib/router';
@@ -223,6 +224,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <FrogPanel bell={<Bell />} />
       <BottomNav />
       <OfflinePill />
+      <SeasonPreviewChip />
       <MobileQuickAdd />
       <NotificationsPanel open={notifOpen} onClose={() => ui.setNotificationsOpen(false)} />
     </div>

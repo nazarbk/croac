@@ -1,3 +1,5 @@
+import { Snowfall } from '../components/decor/Snowfall';
+import { useShownSeason } from '../store/seasonPreview';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { art } from '../components/frog/art';
 import { Frog } from '../components/frog/Frog';
@@ -39,9 +41,9 @@ interface PondFrog {
   total: number;
 }
 
-const pondArt = (name: string) => art(`pond/${name}.webp`);
-
-function PondBackground() {
+/** La charca normal o la de la temporada (misma posición de los nenúfares). */
+function PondBackground({ folder }: { folder?: string }) {
+  const pondArt = (name: string) => art(`pond/${folder ? `${folder}/` : ''}${name}.webp`);
   return (
     <>
       <picture className="dark:hidden">
@@ -59,6 +61,7 @@ function PondBackground() {
 export function PondPage() {
   const { session, profile } = useAccount();
   const { friends, loading } = useSocial();
+  const { season } = useShownSeason();
   const today = useToday();
   const week = currentWeekStart(today);
   const history = useApp((s) => s.history);
@@ -108,7 +111,7 @@ export function PondPage() {
       </header>
 
       <div className="relative isolate mt-6 rounded-[1.75rem] overflow-hidden border border-line shadow-card aspect-square sm:aspect-[1586/992]">
-        <PondBackground />
+        <PondBackground folder={season?.pond} />
         {visible.map((f, i) => {
           const [[x, y, w], [xw, yw, ww]] = SLOTS[i];
           const vars = { '--x': `${x}%`, '--y': `${y + 1}%`, '--w': `${w * 0.92}%`, '--xw': `${xw}%`, '--yw': `${yw + 1}%`, '--ww': `${ww * 0.92}%`, zIndex: Math.round(y) } as CSSProperties;
@@ -137,6 +140,8 @@ export function PondPage() {
             </button>
           );
         })}
+        {/* Nieve por delante de las ranas (sin tapar los clics). */}
+        {season?.decor === 'snow' && <Snowfall className="absolute inset-0 w-full h-full pointer-events-none z-[300]" />}
       </div>
 
       {!session || !profile ? (

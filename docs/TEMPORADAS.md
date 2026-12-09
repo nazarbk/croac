@@ -9,14 +9,22 @@ Cada temporada es una colección de complementos y fondos que solo se puede comp
 |---|---|---|
 | 1 | Hora de aventuras | 19 → 25 de noviembre de 2026 |
 | 2 | Más allá del jardín | 26 de noviembre → 9 de diciembre de 2026 |
+| 3 | Navidad en la charca | 10 → 23 de diciembre de 2026 (charca navideña + nieve) |
 
 ## Preparar la siguiente sin que nadie la vea
 
 Una temporada se puede subir **antes** de su estreno: la tienda solo la enseña desde su `start`. Hasta entonces:
 
 - **Usuarios**: no ven nada (ni cartel, ni artículos, ni la entrada de Novedades).
-- **Administradores** (y `npm run dev`): en la tienda aparece una franja «Solo administradores» con **Vista previa**, que enseña la tienda tal y como quedará el día del estreno (los botones dicen «Desde el jue 26 nov» y no se puede comprar). En el **probador** (`#/admin/probador`) los complementos nuevos salen con «(T2)» para ajustarlos y publicar el ajuste; como nadie los tiene todavía, publicarlo no cambia nada para los demás.
+- **Administradores** (y `npm run dev`): en la tienda aparece una franja «Solo administradores» con **Vista previa**, que enseña **toda la app** tal y como quedará el día del estreno (tienda, charca, ambiente; abajo queda una pastilla morada «Vista previa · Temporada N» con «Volver a hoy» para salir desde cualquier pantalla) (los botones dicen «Desde el jue 26 nov» y no se puede comprar). En el **probador** (`#/admin/probador`) los complementos nuevos salen con «(T2)» para ajustarlos y publicar el ajuste; como nadie los tiene todavía, publicarlo no cambia nada para los demás.
 - El día del estreno sale sola, sin desplegar: cartel nuevo en la tienda y la ventana de Novedades (su entrada en `src/content/changelog.ts` lleva `date` = día de estreno y no se enseña antes).
+
+## Ambiente de temporada (opcional)
+
+Dos campos de `Season` cambian el aspecto de la app solo mientras dura la temporada (y en la vista previa):
+
+- `pond: 's3'` — la charca usa las imágenes de `public/art/pond/s3/` (`day-wide`, `night-wide`, `day-square`, `night-square`, en WebP). Tienen que respetar la posición de los nenúfares de la charca normal, porque las ranas se colocan encima.
+- `decor: 'snow'` — copos cayendo dentro de la charca (`components/decor/Snowfall.tsx`, un `<canvas>` que se para fuera de pantalla y respeta «reducir movimiento»). Se activa con `useShownSeason()` (`src/store/seasonPreview.ts`), que ya tiene en cuenta la vista previa.
 
 ## Pasos
 
