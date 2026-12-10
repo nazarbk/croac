@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { Frog } from '../components/frog/Frog';
 import { art } from '../components/frog/art';
 import { patioShopItem } from '../domain/patio';
@@ -19,8 +19,40 @@ import { actions } from '../store/actions';
 import { useApp, useToday } from '../store/appStore';
 import { useFrogInfo } from '../store/selectors';
 import { ui } from '../store/uiStore';
+import { isRemoteHidden } from '../domain/hiddenItems';
+import { useIsAdmin } from '../services/admin';
+import { setItemHidden, useShopHidden } from '../services/shopHidden';
+import { friendlyError } from '../services/types';
+
+/** Modo «Gestionar artículos» (solo administradores): cada tarjeta se puede ocultar o volver a mostrar. */
+const ManageCtx = createContext(false);
+
+function HideToggle({ item, hidden }: { item: ShopItem; hidden: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const toggle = async () => {
+    setBusy(true);
+    try {
+      await setItemHidden(item.id, !hidden);
+      ui.toast({ message: hidden ? `${item.name} vuelve a la tienda` : `${item.name} ya no se vende (quien lo tenga lo conserva)` });
+    } catch (e) {
+      ui.toast({ message: `No se ha guardado: ${friendlyError(e)}` });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <button type="button" onClick={() => void toggle()} disabled={busy} aria-pressed={hidden}
+      className={cn('mt-2 w-full h-8 rounded-lg text-[13px] font-semibold flex items-center justify-center gap-1.5 border border-dashed disabled:opacity-60',
+        hidden ? 'border-pro bg-pro text-white dark:text-[#140d33]' : 'border-pro text-pro bg-pro-soft/60 hover:bg-pro-soft')}>
+      <Icon name={hidden ? 'eye' : 'eye-off'} size={14} />{busy ? 'Guardando…' : hidden ? 'Volver a mostrar' : 'Ocultar de la tienda'}
+    </button>
+  );
+}
 
 function ItemCard({ item }: { item: ShopItem }) {
+  const manage = useContext(ManageCtx);
+  useShopHidden(); // se vuelve a pintar al ocultar o mostrar
+  const hiddenNow = isRemoteHidden(item.id);
   const frog = useApp((s) => s.frog);
   const plan = useApp((s) => s.meta.plan);
   const soundsOn = useApp((s) => s.settings.sounds);
@@ -66,8 +98,8 @@ function ItemCard({ item }: { item: ShopItem }) {
   }
 
   return (
-    <div className={cn('rounded-2xl border bg-surface p-3 flex flex-col', equipped ? 'border-lily' : 'border-line')}>
-      <div className="relative aspect-square rounded-xl overflow-hidden bg-surface-2">
+    <div className={cn('rounded-2xl border bg-surface p-3 flex flex-col', equipped ? 'border-lily' : 'border-line', manage && hiddenNow && 'border-dashed border-pro')}>
+      <div className={cn('relative aspect-square rounded-xl overflow-hidden bg-surface-2', manage && hiddenNow && 'opacity-45 grayscale')}>
         <Frog level={info.level} mood="happy" equipped={preview} scene={item.slot === 'background'} className="w-full h-full" />
         {item.premium && <span className="absolute top-2 left-2 text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-pro text-white dark:text-[#140d33]">PRO</span>}
         {item.community && (
@@ -83,6 +115,8 @@ function ItemCard({ item }: { item: ShopItem }) {
         <div className="text-[13px] text-muted leading-snug mt-0.5">{item.description}</div>
       </div>
       <div className="mt-3">{action}</div>
+      {manage && hiddenNow && <div className="mt-2 text-[12px] font-semibold text-pro">Oculto: no se vende</div>}
+      {manage && <HideToggle item={item} hidden={hiddenNow} />}
     </div>
   );
 }
@@ -115,17 +149,32 @@ function PatioShelf() {
   );
 }
 
-/** Solo administradores: ver la próxima temporada antes de su estreno (nadie más la ve). */
-function SeasonPreviewBar({ season, on, onToggle }: { season: Season; on: boolean; onToggle: () => void }) {
+/**
+ * Solo administradores: ver la próxima temporada antes de su estreno (nadie más la ve) y
+ * ocultar o volver a mostrar artículos de la tienda sin desplegar.
+ */
+function AdminBar({ season, preview, onPreview, isAdmin, manage, onManage }: {
+  season?: Season; preview: boolean; onPreview: () => void; isAdmin: boolean; manage: boolean; onManage: () => void;
+}) {
+  const hidden = useShopHidden();
   return (
-    <div className="mt-5 rounded-2xl border border-dashed border-pro bg-pro-soft/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-2.5">
-      <div className="min-w-0 sm:flex-1 text-[14px] leading-snug">
+    <div className="mt-5 rounded-2xl border border-dashed border-pro bg-pro-soft/60 px-4 py-3 flex flex-col lg:flex-row lg:items-center gap-x-4 gap-y-2.5">
+      <div className="min-w-0 lg:flex-1 text-[14px] leading-snug">
         <span className="font-bold text-pro">Solo administradores · </span>
-        Temporada {season.number}, «{season.name}», sale sola el {formatLong(season.start)}. Hasta entonces nadie más la ve.
+        {manage
+          ? <>Toca «Ocultar de la tienda» en cualquier artículo. Se aplica al momento para todos; quien ya lo tenga lo conserva.</>
+          : season
+            ? <>Temporada {season.number}, «{season.name}», sale sola el {formatLong(season.start)}. Hasta entonces nadie más la ve.</>
+            : <>{hidden.length ? `${hidden.length} ${hidden.length === 1 ? 'artículo oculto' : 'artículos ocultos'} en la tienda.` : 'Puedes ocultar artículos de la tienda sin desplegar.'}</>}
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
         <a href="#/admin/probador" className="h-9 px-3 rounded-xl text-sm font-semibold flex items-center border border-line bg-surface hover:bg-surface-2">Ajustar en el probador</a>
-        <Button size="sm" variant={on ? 'secondary' : 'primary'} onClick={onToggle} aria-pressed={on}>{on ? 'Volver a hoy' : 'Vista previa'}</Button>
+        {isAdmin && (
+          <Button size="sm" variant={manage ? 'primary' : 'secondary'} onClick={onManage} aria-pressed={manage}>
+            {manage ? 'Listo' : `Gestionar artículos${hidden.length ? ` (${hidden.length} ocultos)` : ''}`}
+          </Button>
+        )}
+        {season && <Button size="sm" variant={preview ? 'secondary' : 'primary'} onClick={onPreview} aria-pressed={preview}>{preview ? 'Volver a hoy' : 'Vista previa'}</Button>}
       </div>
     </div>
   );
@@ -136,7 +185,11 @@ function SeasonBanner({ season, preview }: { season: Season; preview?: boolean }
   const left = daysLeft(season, today);
   const badge = preview ? `Empieza el ${formatShort(season.start)}` : left <= 1 ? `¡Último día! · ${LAST_DAY_BOOST.xp > 1 && LAST_DAY_BOOST.coins > 1 ? `${boostLabel()} XP y monedas` : boostLabel()}` : `Quedan ${left} días`;
   const owned = useApp((s) => s.frog.owned);
+  const manage = useContext(ManageCtx);
+  useShopHidden();
   const items = visibleItems(season);
+  // Gestionando se ven también los ocultos; si no, los ocultos solo a quien ya los tiene.
+  const shown = season.items.filter((i) => !i.hidden && (manage || !isRemoteHidden(i.id) || owned.includes(i.id)));
   const got = items.filter((i) => owned.includes(i.id)).length;
   return (
     <section className={cn('mt-5 rounded-[1.75rem] border bg-surface shadow-card overflow-hidden', preview ? 'border-2 border-dashed border-pro' : 'border-line')}>
@@ -174,7 +227,7 @@ function SeasonBanner({ season, preview }: { season: Season; preview?: boolean }
         {preview ? `Del ${formatLong(season.start)} al ${formatLong(season.end)}` : `Hasta el ${formatLong(season.end)}`} · {got}/{items.length} conseguidos · lo que compres es tuyo para siempre
       </p>
       <div className="p-3 grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {items.map((i) => <ItemCard key={i.id} item={i} />)}
+        {shown.map((i) => <ItemCard key={i.id} item={i} />)}
       </div>
     </section>
   );
@@ -186,16 +239,21 @@ export function ShopPage() {
   const owned = useApp((s) => s.frog.owned);
   const upcoming = usePreviewableSeason();
   const { season: shown, preview } = useShownSeason();
+  const isAdmin = useIsAdmin();
+  const [manageOn, setManage] = useState(false);
+  const manage = isAdmin && manageOn;
+  useShopHidden();
   // Con la vista previa, la tienda se ve tal y como quedará el día del estreno.
   const season = shown;
   // Los de la temporada actual van en su cartel; los de temporadas pasadas, solo si ya son tuyos.
-  const regular = CATALOG.filter((i) => i.price > 0 && !i.hidden && (!i.season || (owned.includes(i.id) && i.season !== season?.id)));
+  const regular = CATALOG.filter((i) => i.price > 0 && !i.hidden && (!i.season || (owned.includes(i.id) && i.season !== season?.id))
+    && (manage || !isRemoteHidden(i.id) || owned.includes(i.id)));
   // Solo las pestañas con algo que enseñar (p. ej. no hay pieles a la venta ahora mismo).
   const slots = SLOTS.filter((s) => regular.some((i) => i.slot === s.id));
   const current = slots.some((s) => s.id === slot) ? slot : (slots[0]?.id ?? 'hat');
   const items = regular.filter((i) => i.slot === current).sort((a, b) => a.minLevel - b.minLevel || a.price - b.price);
   return (
-    <div>
+    <ManageCtx.Provider value={manage}>
       <header className="flex items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-[2rem] leading-none font-extrabold tracking-tight">Tienda</h1>
@@ -203,7 +261,10 @@ export function ShopPage() {
         </div>
         <div className="flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-coin-soft font-bold text-lg tabular-nums shrink-0"><Coin size={20} />{coins}</div>
       </header>
-      {upcoming && <SeasonPreviewBar season={upcoming} on={preview} onToggle={() => setSeasonPreview(!preview)} />}
+      {(isAdmin || upcoming) && (
+        <AdminBar season={upcoming} preview={preview} onPreview={() => setSeasonPreview(!preview)}
+          isAdmin={isAdmin} manage={manage} onManage={() => setManage((m) => !m)} />
+      )}
       {season && <SeasonBanner season={season} preview={preview} />}
       <PatioShelf />
       {season && <h2 className="font-display text-lg font-bold px-1 mt-8">Siempre disponible</h2>}
@@ -213,6 +274,6 @@ export function ShopPage() {
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
         {items.map((i) => <ItemCard key={i.id} item={i} />)}
       </div>
-    </div>
+    </ManageCtx.Provider>
   );
 }

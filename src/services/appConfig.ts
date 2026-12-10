@@ -1,5 +1,6 @@
 import type { FitConfig } from '../components/frog/fit-schema';
 import { normalizeFit, validateFit } from '../components/frog/fit-schema.js';
+import { salvageFit } from '../components/frog/salvage';
 import { fitStore } from '../components/frog/fitStore';
 import { PROJECT_FIT } from '../components/frog/layout';
 import { withSession } from './account';
@@ -17,12 +18,12 @@ const CACHE = 'croac:fit-remote';
 
 function apply(r: RemoteConfig | null): boolean {
   if (!r) return false;
-  const v = validateFit(r.value);
-  if (!v.ok) {
-    console.warn('[croac] Ajustes publicados no válidos, se usan los del proyecto:', v.errors);
+  const fit = salvageFit(r.value);
+  if (!fit) {
+    console.warn('[croac] Ajustes publicados no válidos, se usan los del proyecto.');
     return false;
   }
-  fitStore.set({ fit: v.value, source: 'remote', updatedAt: r.updatedAt });
+  fitStore.set({ fit, source: 'remote', updatedAt: r.updatedAt });
   return true;
 }
 
@@ -57,6 +58,8 @@ export async function loadRemoteFit() {
 
 /** Solo administradores (lo comprueba la base de datos). */
 export async function publishFit(fit: FitConfig): Promise<RemoteConfig> {
+  const v = validateFit(normalizeFit(fit));
+  if (!v.ok) throw new Error(`Ajustes no válidos: ${v.errors.slice(0, 3).join(' · ')}`);
   const r = await withSession((s) => backend.setConfig(s, FIT_KEY, normalizeFit(fit)));
   if (apply(r)) cache(r);
   return r;

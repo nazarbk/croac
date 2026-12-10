@@ -37,6 +37,9 @@ const ACC = CATALOG.filter((i): i is typeof i & { slot: AccSlot } => i.slot === 
 const nameOf = (id: string) => (id === FACE_ID ? 'Cara (expresiones)' : CATALOG.find((i) => i.id === id)?.name ?? id);
 const stageName = (s: StageId) => STAGES.find((x) => x.id === s)!.name;
 const r2 = (v: number) => Math.round(v * 100) / 100;
+/** Dentro de los límites que acepta la app: un valor fuera hace que se descarte ese complemento. */
+const limX = (v: number) => r2(Math.min(FIT_LIMITS.x[1], Math.max(FIT_LIMITS.x[0], v)));
+const limY = (v: number) => r2(Math.min(FIT_LIMITS.y[1], Math.max(FIT_LIMITS.y[0], v)));
 
 function readDraft(): string | null {
   try { return localStorage.getItem(DRAFT_KEY); } catch { return null; }
@@ -206,6 +209,12 @@ export default function WardrobePage() {
 
   const publish = async () => {
     setConfirmPublish(null);
+    // Nunca se publica algo que la app no acepta: lo rechazaría y se perderían los demás ajustes.
+    const v = validateFit(fit);
+    if (!v.ok) {
+      setNotice({ tone: 'error', title: 'No se ha publicado nada: hay valores que la app no acepta', lines: [...v.errors.slice(0, 6), 'Corrígelos (las flechas y los campos ya no dejan salirse del rango) y vuelve a publicar.'] });
+      return;
+    }
     setBusy(true);
     try {
       const r = await publishFit(fit);
@@ -398,7 +407,7 @@ export default function WardrobePage() {
           <Canvas
             bg={bg} stage={stage} mood={mood} guides={guides} sel={sel} layout={layout}
             frog={<Frog level={1} stageOverride={stage} mood={mood} {...frogProps} className="absolute inset-0 w-full h-full" />}
-            onDrag={(dx, dy, start) => edit((c) => patchAdjust(c, itemId, scope, { x: r2(start.x + dx), y: r2(start.y + dy) }), `drag:${start.t}`)}
+            onDrag={(dx, dy, start) => edit((c) => patchAdjust(c, itemId, scope, { x: limX(start.x + dx), y: limY(start.y + dy) }), `drag:${start.t}`)}
             dragStart={() => { const a = scopeBase(fit); return { x: a.x ?? 0, y: a.y ?? 0, t: Date.now() }; }}
             onKey={(e) => {
               const step = e.shiftKey ? 2 : e.altKey ? 0.1 : 0.5;
@@ -406,7 +415,7 @@ export default function WardrobePage() {
               if (arrows[e.key]) {
                 e.preventDefault();
                 const [dx, dy] = arrows[e.key];
-                nudge((a) => ({ x: r2((a.x ?? 0) + dx), y: r2((a.y ?? 0) + dy) }), 'key-move');
+                nudge((a) => ({ x: limX((a.x ?? 0) + dx), y: limY((a.y ?? 0) + dy) }), 'key-move');
               } else if (e.key === '+' || e.key === '=' || e.key === '-') {
                 e.preventDefault();
                 const d = (e.key === '-' ? -1 : 1) * (e.shiftKey ? 0.05 : 0.01);
@@ -431,8 +440,8 @@ export default function WardrobePage() {
             {scopeMode === 'stage' ? 'Lo de la etapa manda sobre la base, campo a campo.' : 'La base se aplica en todas las etapas salvo donde la etapa tenga su propio valor.'}
           </p>
           <div className="grid grid-cols-2 gap-2">
-            <Num label="X" value={scoped.x} fallback={eff.x ?? 0} step={0.1} big={1} onChange={(v) => setField({ x: v }, 'x')} />
-            <Num label="Y" value={scoped.y} fallback={eff.y ?? 0} step={0.1} big={1} onChange={(v) => setField({ y: v }, 'y')} />
+            <Num label="X" value={scoped.x} fallback={eff.x ?? 0} step={0.1} big={1} min={FIT_LIMITS.x[0]} max={FIT_LIMITS.x[1]} onChange={(v) => setField({ x: v }, 'x')} />
+            <Num label="Y" value={scoped.y} fallback={eff.y ?? 0} step={0.1} big={1} min={FIT_LIMITS.y[0]} max={FIT_LIMITS.y[1]} onChange={(v) => setField({ y: v }, 'y')} />
             <Num label="Escala" value={scoped.scale} fallback={eff.scale ?? 1} step={0.01} big={0.1} min={FIT_LIMITS.scale[0]} max={FIT_LIMITS.scale[1]} onChange={(v) => setField({ scale: v }, 'scale')} />
             <Num label="Giro (°)" value={scoped.rotate} fallback={eff.rotate ?? 0} step={0.5} big={5} onChange={(v) => setField({ rotate: v }, 'rotate')} />
             <Num label="Pivote X (0-1)" value={scoped.pivot?.[0]} fallback={eff.pivot?.[0] ?? art[itemId]?.ax ?? 0.5} step={0.05} big={0.25} onChange={(v) => setField({ pivot: v === undefined ? undefined : [v, scoped.pivot?.[1] ?? eff.pivot?.[1] ?? art[itemId]?.ay ?? 0.5] }, 'pivot')} />

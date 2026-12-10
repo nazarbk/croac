@@ -19,6 +19,10 @@ Una temporada se puede subir **antes** de su estreno: la tienda solo la enseña 
 - **Administradores** (y `npm run dev`): en la tienda aparece una franja «Solo administradores» con **Vista previa**, que enseña **toda la app** tal y como quedará el día del estreno (tienda, charca, ambiente; abajo queda una pastilla morada «Vista previa · Temporada N» con «Volver a hoy» para salir desde cualquier pantalla) (los botones dicen «Desde el jue 26 nov» y no se puede comprar). En el **probador** (`#/admin/probador`) los complementos nuevos salen con «(T2)» para ajustarlos y publicar el ajuste; como nadie los tiene todavía, publicarlo no cambia nada para los demás.
 - El día del estreno sale sola, sin desplegar: cartel nuevo en la tienda y la ventana de Novedades (su entrada en `src/content/changelog.ts` lleva `date` = día de estreno y no se enseña antes).
 
+## Ocultar artículos sin desplegar
+
+En la tienda, un administrador tiene **Gestionar artículos** en la franja «Solo administradores». Cada tarjeta muestra «Ocultar de la tienda» / «Volver a mostrar»: se guarda al momento en Supabase (`app_config`, clave `shop-hidden`, `{ "version": 1, "ids": [...] }`) y lo ven todos al abrir la app. Ocultar solo quita el artículo de la venta: quien ya lo tenga lo conserva y lo puede llevar. Funciona con cualquier artículo (temporada, normales o del patio) y también en la vista previa, para quitar algo antes del estreno.
+
 ## Ambiente de temporada (opcional)
 
 Dos campos de `Season` cambian el aspecto de la app solo mientras dura la temporada (y en la vista previa):

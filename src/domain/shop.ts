@@ -1,6 +1,7 @@
 import type { DateStr } from './dates';
 import { inSeason, SEASONS } from './seasons';
 import type { Slot } from './types';
+import { isHidden } from './hiddenItems';
 
 export interface ShopItem {
   id: string;
@@ -94,7 +95,7 @@ export function canBuy(
   item: ShopItem | undefined,
   ctx: { coins: number; level: number; owned: string[]; isPro: boolean; today: DateStr },
 ): PurchaseCheck {
-  if (!item || item.hidden) return { ok: false, reason: 'unknown' };
+  if (!item || isHidden(item)) return { ok: false, reason: 'unknown' };
   if (ctx.owned.includes(item.id)) return { ok: false, reason: 'owned' };
   if (!inSeason(item, ctx.today)) return { ok: false, reason: 'season' };
   if (item.premium && !ctx.isPro) return { ok: false, reason: 'premium' };

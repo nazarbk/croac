@@ -30,6 +30,7 @@ import { PatioPage } from './pages/PatioPage';
 import { tickClock, useApp } from './store/appStore';
 import { startAdminWatch, useAdminStatus } from './services/admin';
 import { loadRemoteFit } from './services/appConfig';
+import { loadShopHidden } from './services/shopHidden';
 import { startPatio } from './services/patio';
 import { warmOfflineCache } from './services/offline';
 
@@ -95,6 +96,7 @@ export default function App() {
     startAdminWatch();
     startPatio();
     void loadRemoteFit();
+    void loadShopHidden();
     // Cuando el navegador esté libre, guardar las ilustraciones para usar la app sin conexión.
     const t = setTimeout(warmOfflineCache, 8000);
     navigator.serviceWorker?.addEventListener?.('controllerchange', warmOfflineCache);
